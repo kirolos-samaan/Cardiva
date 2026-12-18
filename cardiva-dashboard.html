@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cardiva Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf5f6;--surf:#fff;--ink:#2a1216;--mute:#6b5258;--line:#ead9dc;--blood:#8b1423;--teal:#b5485a;--tealbg:#f7e3e6;--warn:#8a5a00;--warnbg:#fff1d0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#160a0d;--surf:#221015;--ink:#f6eaec;--mute:#c4a3aa;--line:#3a1d24;--blood:#ff8a98;--teal:#ffb3bd;--tealbg:#3a1820;--warn:#ffd27a;--warnbg:#3a2d10}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#160a0d;--surf:#221015;--ink:#f6eaec;--mute:#c4a3aa;--line:#3a1d24;--blood:#ff8a98;--teal:#ffb3bd;--tealbg:#3a1820;--warn:#ffd27a;--warnbg:#3a2d10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surf);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surf);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;padding:12px 20px;flex-wrap:wrap}
+header b{font-weight:800;font-size:18px}header b i{font-style:normal;color:var(--blood)}
+header a{color:var(--teal);font-size:14px;margin-left:auto}
+main{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+#all{list-style:none;margin:0;padding:0;font-size:14px}#all li{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;overflow-wrap:anywhere}
+#all li.new{background:var(--tealbg);border-color:var(--blood)}#all li.bad{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}#all li b{color:var(--blood)}#all li.bad b{color:var(--warn)}
+#alc.fl{animation:alf 1.2s ease 2}@keyframes alf{50%{box-shadow:0 0 0 4px var(--blood)}}
+h2{font-size:16px;margin:0 0 8px;font-weight:800}p{margin:0 0 10px;font-size:14.5px}.mute{color:var(--mute)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:9px 12px;font-size:13.5px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:600;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:8px 12px;cursor:pointer}
+button.t{background:transparent;color:var(--ink);border:1px solid var(--line)}button.t.on{background:var(--tealbg);color:var(--teal);border-color:var(--teal)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 2px}label b{color:var(--ink);float:right}
+input[type=range]{width:100%}input[type=number]{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea{width:100%;height:90px;font:12.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:8px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12.5px;overflow-x:auto;margin:6px 0 10px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:14px}
+.m{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.m small{display:block;color:var(--mute);font-size:13px}.m strong{font-size:26px;font-weight:800}.m span{font-size:13px;color:var(--mute)}
+.q{font-weight:700}.q.bad{color:var(--blood)}.q.ok{color:var(--teal)}
+.src{display:inline-block;background:var(--tealbg);color:var(--teal);font-weight:600;font-size:13px;border-radius:4px;padding:2px 8px}
+canvas{display:block;width:100%;height:120px;background:var(--bg);border-radius:6px}.ch small{color:var(--mute);font-size:13px}.ch{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+#back{margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:6px 15px 6px 11px;text-decoration:none;font-weight:600;color:var(--blood);transition:background .2s,color .2s,border-color .2s}
+#back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#back:hover{background:var(--blood);color:var(--bg);border-color:var(--blood)}#back:hover svg{transform:translateX(-3px)}#back:focus-visible{outline:2px solid var(--blood);outline-offset:2px}
+header b{display:flex;align-items:center;gap:9px}
+.m,.card{transition:border-color .2s}.m:hover,.card:hover{border-color:var(--blood)}
+button{transition:background .2s,color .2s,border-color .2s}button:hover{background:var(--blood);color:var(--bg)}button.t:hover{background:transparent;color:var(--blood);border-color:var(--blood)}button.t.on:hover{background:var(--tealbg);color:var(--blood)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.rb{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}button:disabled{opacity:.45;pointer-events:none}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:8px}.ct b{font-size:15px}.cs{margin:2px 0 6px;font-size:12.5px;color:var(--mute)}.cs code{font:12px ui-monospace,Consolas,monospace;background:var(--tealbg);color:var(--blood);padding:0 5px;border-radius:3px}
+.bd{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--tealbg);color:var(--teal);white-space:nowrap}.bd.live{background:var(--blood);color:var(--bg)}.bd.wait{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:620px){.g2{grid-template-columns:1fr}}
+.ch{margin-bottom:18px}.ch canvas{height:170px}.g2 canvas{height:140px}
+.pr{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.pv{font-size:24px;font-weight:800;line-height:1.1}.pv.hi{color:var(--blood)}.pv.lo{color:var(--teal)}.pv.na{color:var(--mute)}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.pk div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.pk small{display:block;color:var(--mute);font-size:13px}.pk strong{font-size:26px;font-weight:800}
+.bar{position:relative;height:10px;border-radius:99px;background:var(--tealbg);margin:6px 0 2px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--blood);width:0}.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pw{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13.5px;margin:8px 0 0}
+.al{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}.al span{background:var(--tealbg);color:var(--blood);border:1px solid var(--blood);border-radius:99px;padding:2px 11px;font-size:13px;font-weight:600}
+</style>
+<script src="cardiva-ui.js" data-auth="required"></script>
+</head>
+<body>
+<header><b><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6e0f1c"/><path d="M16 25.5S6 19.5 6 12.8C6 9.6 8.4 7.5 11 7.5c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.6 0 5 2.1 5 5.3 0 6.7-10 12.7-10 12.7z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 15h4l1.5-3 2.5 6 2-4 1 1h5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cardiva <i>dashboard</i></span></b><span class="src" id="src">Source: Simulated</span><a href="cardiva.html" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to website</a></header>
+<main>
+<aside>
+<div class="card">
+<h2>Data source</h2>
+<div class="tabs"><button class="t on" data-m="sim">Simulate</button><button class="t" data-m="manual">Manual</button><button class="t" data-m="pico">Pico</button></div>
+
+<div id="p-sim">
+<p class="mute">Set the values and the dashboard behaves as if the sensors reported them.</p>
+<label>Heart rate (bpm) <b id="v1">72</b></label><input type="range" id="s1" min="40" max="180" value="72">
+<label>SpO₂ (%) <b id="v2">98</b></label><input type="range" id="s2" min="70" max="100" value="98">
+<label>Temperature (°C) <b id="v3">36.6</b></label><input type="range" id="s3" min="34" max="40" step="0.1" value="36.6">
+<label>Movement <b id="v4">0</b></label><input type="range" id="s4" min="0" max="100" value="0">
+</div>
+
+<div id="p-manual" hidden>
+<p class="mute">Type one reading, such as values you read from your own sensors, and apply it.</p>
+<div class="two">
+<div><label>Heart rate</label><input type="number" id="m1" value="72"></div>
+<div><label>SpO₂</label><input type="number" id="m2" value="98"></div>
+<div><label>Temp °C</label><input type="number" id="m3" value="36.6" step="0.1"></div>
+<div><label>a_x (g)</label><input type="number" id="m4" value="0" step="0.01"></div>
+<div><label>a_y (g)</label><input type="number" id="m5" value="0" step="0.01"></div>
+<div><label>a_z (g)</label><input type="number" id="m6" value="1" step="0.01"></div>
+</div>
+<p style="margin-top:12px"><button id="ap">Apply reading</button></p>
+</div>
+
+<div id="p-pico" hidden>
+<p class="mute">Connect the Pico over USB. The page reads one JSON line per reading.</p>
+<p><button id="cn">Connect Pico</button> <button class="t" id="dc">Disconnect</button></p>
+<p class="mute" id="ps">Not connected.</p>
+<label>Raw sample rate (Hz)</label><input type="number" id="hz" value="100" min="1"><p class="mute" style="margin-top:4px">Set this to your Pico’s ECG and PPG sampling rate so the waveform time axis is correct.</p>
+<p class="mute" style="margin-top:14px"><b>Wi-Fi (Pico 2 W):</b> run <code>python server.py</code>, load <code>pico_wifi.py</code> on the Pico, then press the button.</p>
+<p><button id="wf">Receive over Wi-Fi</button> <button class="t" id="wfs">Stop</button></p>
+<p class="mute" id="wfp">Wi-Fi: not started.</p>
+<p class="mute" style="margin-top:14px">Or over USB. Print this from MicroPython (ecg and ppg raw samples are optional):</p>
+<pre>import json, time
+while True:
+    print(json.dumps({"hr":72,"spo2":98,
+      "temp":36.6,"ax":0.01,"ay":0.02,"az":1.0}))
+    time.sleep(0.5)</pre>
+<p class="mute">Web Serial works in Chrome or Edge on a computer, and may be blocked in embedded previews. If connecting fails, open this page in its own tab or paste lines instead:</p>
+<textarea id="pa" placeholder='{"hr":74,"spo2":97,"temp":36.7,"ax":0,"ay":0,"az":1}'></textarea>
+<p style="margin-top:8px"><button id="rp">Replay pasted lines</button></p>
+</div>
+</div>
+<div class="card">
+<h2>Motion artifact setting</h2>
+<label>Flag when |A − 1 g| exceeds <b id="vt">0.30</b> g</label><input type="range" id="thr" min="0.05" max="1" step="0.05" value="0.3">
+<p class="mute" style="margin-top:6px">Set it from your own sensor testing.</p>
+</div>
+<div class="card">
+<h2>Patient info for the AI</h2>
+<p class="mute">Age and sex are required model inputs. Enter the actual values; these are not measured by the sensors.</p>
+<div class="two"><div><label>Age (years)</label><input type="number" id="age" value="" min="1" max="110" placeholder="Required"></div>
+<div><label>Sex</label><select id="sex"><option value="" selected disabled>Select</option><option value="0">Female</option><option value="1">Male</option></select></div></div>
+</div>
+</aside>
+
+<section>
+<div class="metrics">
+<div class="m"><small>Heart rate</small><strong id="hr">72</strong> <span>bpm</span></div>
+<div class="m"><small>SpO₂</small><strong id="sp">98</strong> <span>%</span></div>
+<div class="m"><small>Temperature</small><strong id="tp">36.6</strong> <span>°C</span></div>
+<div class="m"><small>Acceleration</small><strong id="ac">1.00</strong> <span>g</span></div>
+<div class="m"><small>Signal quality</small><div class="q ok" id="sq">Good</div><span id="upd"></span></div>
+</div>
+<div class="card" id="alc">
+<div class="rh"><h2>Emergency alerts</h2><span class="bd wait" id="alb">No alerts sent</span></div>
+<ul id="all"></ul>
+</div>
+<div class="card" id="aic">
+<div class="rh"><h2>Experimental PE risk estimate</h2><span class="bd wait" id="aib">Waiting for data</span></div>
+<div class="pr"><div class="pv na" id="aiv">No prediction yet</div></div>
+<div class="al" id="aial" hidden></div>
+<div class="pk">
+<div><small>Model output</small><strong id="aip">—</strong><div class="bar"><i id="aibar"></i><u id="aith"></u></div><span class="mute" style="font-size:12.5px" id="aitl"></span></div>
+<div style="display:none"><small>Measured model inputs</small><strong id="aic2">—</strong><span class="mute" style="font-size:12.5px;display:block" id="aicn"></span></div>
+<div><small>Measured test accuracy</small><strong>96.0%</strong><span class="mute" style="font-size:12.5px;display:block">451 held-out windows (synthetic data). 97.5% when motion is not severe · catches 88% of PE+</span></div>
+</div>
+<p class="cs" style="margin-bottom:4px">Model output, last 60 s</p><canvas id="c7"></canvas>
+<div class="pw" id="aiw" hidden></div>
+</div>
+<div class="card">
+<div class="ch"><div class="ct"><b>ECG waveform</b><span class="bd" id="l1"></span></div><p class="cs">AD8232 · Pico field <code>ecg</code> · electrical activity of the heart. Send one sample per line.</p><canvas id="c1"></canvas></div>
+<div class="ch"><div class="ct"><b>PPG waveform</b><span class="bd" id="l2"></span></div><p class="cs">MAX30102 · Pico field <code>ppg</code> · blood-volume pulse from the optical sensor. Send one sample per line.</p><canvas id="c2"></canvas></div>
+<div class="g2">
+<div class="ch"><div class="ct"><b>Heart rate</b><span class="bd" id="b4"></span></div><p class="cs">Pico field <code>hr</code> · beats per minute, last 60 s</p><canvas id="c4"></canvas></div>
+<div class="ch"><div class="ct"><b>SpO₂</b><span class="bd" id="b5"></span></div><p class="cs">Pico field <code>spo2</code> · estimated oxygen saturation (MAX30102), last 60 s</p><canvas id="c5"></canvas></div>
+<div class="ch"><div class="ct"><b>Temperature</b><span class="bd" id="b6"></span></div><p class="cs">Pico field <code>temp</code> · body-contact temperature (DS18B20), last 60 s</p><canvas id="c6"></canvas></div>
+<div class="ch"><div class="ct"><b>Motion</b><span class="bd" id="b3"></span></div><p class="cs">MPU6050 · Pico fields <code>ax</code> <code>ay</code> <code>az</code> · magnitude A in g, last 60 s. Shaded band = no motion artifact flag.</p><canvas id="c3"></canvas></div>
+</div>
+</div>
+<div class="card"><div class="rh"><h2>Recent readings</h2><span class="mute" id="rc">0 readings recorded</span></div><div class="rb"><button id="xl" disabled>Export to Excel</button><button class="t" id="cl" disabled>Clear recording</button></div><p class="mute" id="xn" style="font-size:13px">Every Pico, pasted and manual reading is recorded for export. Simulated data is not.</p>
+<table><thead><tr><th>Time</th><th>HR</th><th>SpO₂</th><th>°C</th><th>A (g)</th></tr></thead><tbody id="lg"><tr><td colspan="5" class="mute">Manual and Pico readings appear here.</td></tr></tbody></table></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>window.CARDIVA_MODEL={"features":["age","sex","ecg_hr_bpm","ecg_rr_mean_ms","ecg_sdnn_ms","ecg_rmssd_ms","ecg_qrs_duration_ms","ecg_t_wave_amp_mv","ecg_sqi_score","ppg_pulse_rate_bpm","ppg_amplitude_mean","ppg_perfusion_index_pct","ppg_sqi_score","spo2_mean_pct","spo2_min_pct","spo2_delta_pct","imu_acc_mag_mean_g","imu_acc_mag_std_g","imu_gyro_mag_mean_dps","motion_artifact_flag","body_temp_mean_c","body_temp_min_c","body_temp_max_c","spo2_range","temp_range","hr_ppg_gap","sdnn_rmssd_ratio","hr_per_age"]};</script>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var MD=window.CARDIVA_MODEL,FEATS=MD.features,EX={},PH=[],N=500,B={e:[],p:[],a:[]},ph=0,mode="sim",rawE=0,rawP=0,LOG=[],lastLog=0,
+cur={hr:72,spo2:98,temp:36.6,ax:0,ay:0,az:1,t:Date.now()};
+for(var i=0;i<N;i++){B.e.push(0);B.p.push(0);B.a.push(1)}
+function mag(){return Math.sqrt(cur.ax*cur.ax+cur.ay*cur.ay+cur.az*cur.az)}
+function g(p,c,a,w){return a*Math.exp(-Math.pow(p-c,2)/(2*w*w))}
+function push(k,v){B[k].push(v);B[k].shift()}
+function step(){
+ var now=Date.now(),n=Math.min(.6,Math.abs(mag()-1)*.8+.03);
+ ph+=Math.max(30,cur.hr)/6000;if(ph>=1)ph-=1;
+ var q=(ph+.88)%1;
+ if(now>rawE&&gotData)push("e",g(ph,.18,.12,.03)+g(ph,.36,-.12,.012)+g(ph,.4,1,.012)+g(ph,.44,-.2,.012)+g(ph,.66,.3,.05)+(Math.random()-.5)*n);
+ if(now>rawP&&gotData)push("p",g(q,.2,1,.07)+g(q,.5,.3,.08)+(Math.random()-.5)*n*.8);
+ push("a",mag());
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function draw(id,d,col,lo,hi){
+ var c=$(id),r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+ if(lo===undefined){lo=Math.min.apply(null,d);hi=Math.max.apply(null,d);if(hi-lo<1e-6){hi=lo+1}var p=(hi-lo)*.1;lo-=p;hi+=p}
+ var x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);
+ x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();
+ for(var i=0;i<d.length;i++){var X=i/(d.length-1)*w,Y=h-6-(d[i]-lo)/(hi-lo)*(h-12);i?x.lineTo(X,Y):x.moveTo(X,Y)}
+ x.stroke();
+}
+var last=performance.now(),acc=0;
+function loop(t){
+ acc+=(t-last)/10;last=t;if(acc>50)acc=50;
+ while(acc>=1){step();acc--}
+ paint();
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function num(v){return typeof v==="number"&&isFinite(v)}
+var HV={hr:true,spo2:true,temp:true};
+function ingest(o){
+ if(mode==="pico"){
+  if(!num(o.hr)&&num(o.ppg_pulse_rate_bpm))o.hr=o.ppg_pulse_rate_bpm;
+  HV={hr:num(o.hr),spo2:num(o.spo2),temp:num(o.temp)};
+  EX={}; /* never reuse old readings (finger or electrodes removed) */
+ }
+ ["hr","spo2","temp","ax","ay","az"].forEach(function(k){if(num(o[k]))cur[k]=o[k]});
+ if(Array.isArray(o.ecg)&&o.ecg.length){o.ecg.forEach(function(v){if(num(v))push("e",v)});rawE=Date.now()+2000}
+ else if(num(o.ecg)){push("e",o.ecg);rawE=Date.now()+2000}
+ if(Array.isArray(o.ppg)&&o.ppg.length){o.ppg.forEach(function(v){if(num(v))push("p",v)});rawP=Date.now()+2000}
+ else if(num(o.ppg)){push("p",o.ppg);rawP=Date.now()+2000}
+ FEATS.forEach(function(k){if(num(o[k]))EX[k]=o[k]});
+ cur.t=Date.now();
+ gotData=true;rec(o);if(typeof aiStep==="function")aiStep();if(cur.t-lastLog>=1000){lastLog=cur.t;LOG.unshift({t:new Date().toLocaleTimeString(),hr:cur.hr,sp:cur.spo2,tp:cur.temp,a:mag()});if(LOG.length>8)LOG.pop()}
+}
+var SRC={sim:"Simulated",manual:"Manual entry",pico:"Pico or pasted data"};
+function setMode(m){if(m!==mode){resetData(m);var y=m!=="pico";HV={hr:y,spo2:y,temp:y}}
+ if(m!=="pico")wfStop();
+ mode=m;
+ document.querySelectorAll("[data-m]").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)});
+ ["sim","manual","pico"].forEach(function(k){$("p-"+k).hidden=k!==m});
+ $("src").textContent="Source: "+SRC[m];
+}
+document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){setMode(b.dataset.m)}});
+["1","2","3","4"].forEach(function(n){$("s"+n).oninput=function(){$("v"+n).textContent=this.value}});
+$("thr").oninput=function(){$("vt").textContent=(+this.value).toFixed(2)};
+var manualSend=null,skinOff=2.5;
+fetch(API+"/health").then(function(r){return r.json()}).then(function(j){if(typeof j.skin_offset==="number")skinOff=j.skin_offset}).catch(function(){});
+$("ap").onclick=function(){
+ var o={hr:+$("m1").value,spo2:+$("m2").value,temp:+$("m3").value,ax:+$("m4").value,ay:+$("m5").value,az:+$("m6").value};
+ ingest(o);
+ manualSend=o; /* keep sending this reading to the server once a second so Telegram alerts can be tested */
+};
+setInterval(function(){
+ if(mode!=="manual"||!manualSend)return;
+ var o=Object.assign({},manualSend);
+ o.temp=+(o.temp-skinOff).toFixed(2); /* the server adds the skin->core offset back, so the server sees the typed value */
+ fetch(API+"/ingest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(function(){});
+},1000);
+
+setInterval(function(){
+ if(mode!=="sim")return;
+ var mv=+$("s4").value/100,j=function(a){return(Math.random()-.5)*a};
+ cur.hr=+$("s1").value+j(2+mv*14);cur.spo2=+$("s2").value+j(1+mv*3);cur.temp=+$("s3").value+j(.1);
+ cur.ax=j(mv*1.4);cur.ay=j(mv*1.4);cur.az=1+j(.03+mv*1.4);cur.t=Date.now();
+},300);
+
+setInterval(function(){
+ var a=mag(),bad=Math.abs(a-1)>+$("thr").value;
+ var ok=gotData;$("hr").textContent=ok&&HV.hr?Math.round(cur.hr):"—";$("sp").textContent=ok&&HV.spo2?Math.round(cur.spo2):"—";
+ $("tp").textContent=ok&&HV.temp?cur.temp.toFixed(1):"—";$("ac").textContent=ok?a.toFixed(2):"—";
+ var s=$("sq");s.textContent=!ok?"No data yet":bad?"Motion artifact likely":"Good";s.className="q "+(!ok?"":bad?"bad":"ok");
+ var age=(Date.now()-cur.t)/1000;
+ $("upd").textContent=mode==="sim"?"":"updated "+(age<1?"now":age.toFixed(0)+" s ago");
+ var now=Date.now();
+ badges(now);
+ 
+ if(LOG.length)$("lg").innerHTML=LOG.map(function(r){return"<tr><td>"+r.t+"</td><td>"+Math.round(r.hr)+"</td><td>"+Math.round(r.sp)+"</td><td>"+r.tp.toFixed(1)+"</td><td>"+r.a.toFixed(2)+"</td></tr>"}).join("");
+},400);
+
+var gotData=true,H=[],C={};
+function resetData(m){gotData=(m==="sim");H=[];EX={};PH=[];for(var k in B){B[k]=[];for(var i=0;i<N;i++)B[k].push(k==="a"?1:0)}}
+function bd(id,cl,t){var e=$(id);e.textContent=t;e.className="bd "+cl}
+function badges(now){
+ var fresh=now-cur.t<3000,vs;
+ if(mode==="sim")vs=["","Simulated"];else if(mode==="manual")vs=["","Manual entry"];else vs=gotData&&fresh?["live","Live from Pico"]:["wait","Waiting for Pico data"];
+ ["b3","b4","b5","b6"].forEach(function(i){bd(i,vs[0],vs[1])});
+ var w=mode==="pico"&&!gotData,ill=mode==="pico"?"Illustrative, no ":"Illustrative waveform";
+ bd("l1",now<=rawE?"live":w?"wait":"",now<=rawE?"Live from Pico":w?"Waiting for Pico data":mode==="pico"?"Illustrative, no ecg field received":ill);
+ bd("l2",now<=rawP?"live":w?"wait":"",now<=rawP?"Live from Pico":w?"Waiting for Pico data":mode==="pico"?"Illustrative, no ppg field received":ill);
+}
+setInterval(function(){
+ var now=Date.now();
+ if(!gotData)return;
+ if(mode==="pico"&&now-cur.t>3000)return;
+ H.push({t:now,hr:HV.hr?cur.hr:null,spo2:HV.spo2?cur.spo2:null,temp:HV.temp?cur.temp:null,a:mag()});
+},250);
+function plot(id,o){
+ var c=$(id),r=window.devicePixelRatio||1,W=c.clientWidth,Hh=c.clientHeight;
+ if(!W)return;
+ if(c.width!==Math.round(W*r)){c.width=Math.round(W*r);c.height=Math.round(Hh*r)}
+ var x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,Hh);
+ var L=48,R=10,T=8,Bt=22,pw=W-L-R,ph=Hh-T-Bt,lo=Infinity,hi=-Infinity,i;
+ for(i=0;i<o.ys.length;i++){var v=o.ys[i];if(v===null)continue;if(v<lo)lo=v;if(v>hi)hi=v}
+ if(!isFinite(lo)){lo=0;hi=1}
+ var sp=Math.max(hi-lo,o.min||1e-6),m=(hi+lo)/2;lo=m-sp*.6;hi=m+sp*.6;
+ if(o.fix){lo=o.fix[0];hi=Math.max(o.fix[1],hi*1.1)}
+ if(o.rng){if(o.ys.length){lo=Math.min(o.rng[0],lo);hi=Math.max(o.rng[1],hi)}else{lo=o.rng[0];hi=o.rng[1]}}
+ if(o.cap!==undefined&&hi>o.cap)hi=o.cap;
+ var Y=function(v){return T+ph-(v-lo)/(hi-lo)*ph},X=function(u){return L+u*pw};
+ x.font="11px system-ui,sans-serif";x.lineWidth=1;
+ for(i=0;i<=4;i++){var tv=lo+(hi-lo)*i/4,ty=Y(tv);x.strokeStyle=C.line;x.beginPath();x.moveTo(L,ty);x.lineTo(L+pw,ty);x.stroke();x.fillStyle=C.mute;x.textAlign="right";x.textBaseline="middle";x.fillText(tv.toFixed(o.dec||0),L-6,ty)}
+ if(o.band){x.globalAlpha=.12;x.fillStyle=C.blood;x.fillRect(L,Y(o.band[1]),pw,Y(o.band[0])-Y(o.band[1]));x.globalAlpha=1}
+ var al=["left","center","right"];x.textBaseline="alphabetic";
+ for(i=0;i<3;i++){x.textAlign=al[i];x.fillStyle=C.mute;x.fillText(o.xl[i],L+pw*i/2,Hh-6)}
+ x.textAlign="left";x.textBaseline="top";x.fillStyle=C.mute;x.fillText(o.unit,L+4,T+2);
+ if(!o.ys.length||o.empty){x.textAlign="center";x.textBaseline="middle";x.font="13px system-ui,sans-serif";x.fillText("Waiting for data",L+pw/2,T+ph/2);return}
+ x.strokeStyle=o.col;x.lineWidth=1.8;x.lineJoin="round";x.beginPath();
+ var pen=false;for(i=0;i<o.ys.length;i++){if(o.ys[i]===null){pen=false;continue}var px=X(o.xs[i]),py=Y(o.ys[i]);pen?x.lineTo(px,py):x.moveTo(px,py);pen=true}
+ x.stroke();
+}
+function paint(){
+ var now=Date.now(),th=+$("thr").value;
+ C={blood:css("--blood"),teal:css("--teal"),ink:css("--ink"),mute:css("--mute"),line:css("--line")};
+ while(H.length&&H[0].t<now-60000)H.shift();
+ var eon=now<=rawE,pon=now<=rawP,hz=+$("hz").value||100;
+ var xl=function(on){var s=N/(on?hz:100);return["−"+s.toFixed(1)+" s","−"+(s/2).toFixed(1)+" s","now"]};
+ var xs=[];for(var i=0;i<N;i++)xs.push(i/(N-1));
+ plot("c1",{xs:xs,ys:B.e,col:C.blood,unit:eon?"raw ADC value":"relative units (illustrative)",dec:eon?0:1,xl:xl(eon),empty:!gotData&&!eon});
+ plot("c2",{xs:xs,ys:B.p,col:C.teal,unit:pon?"raw counts":"relative units (illustrative)",dec:pon?0:1,xl:xl(pon),empty:!gotData&&!pon});
+ var t0=now-60000,hx=H.map(function(p){return(p.t-t0)/60000}),m60=["−60 s","−30 s","now"],g=function(k){return H.map(function(p){return p[k]})};
+ plot("c3",{xs:hx,ys:g("a"),col:C.ink,unit:"g, acceleration magnitude",dec:2,xl:m60,min:.2,fix:[0,4],band:[1-th,1+th]});
+ plot("c4",{xs:hx,ys:g("hr"),col:C.blood,unit:"bpm",dec:0,xl:m60,min:20,rng:[40,180]});
+ plot("c5",{xs:hx,ys:g("spo2"),col:C.teal,unit:"% SpO₂",dec:0,xl:m60,min:6,rng:[60,100],cap:100});
+ plot("c6",{xs:hx,ys:g("temp"),col:C.ink,unit:"°C",dec:1,xl:m60,min:2,rng:[34,40]});
+}
+var REC=[],T0=null,dl=null;
+function rec(o){
+ if(mode==="sim"||REC.length>=100000)return;
+ if(T0===null)T0=cur.t;
+ var a=mag();
+ REC.push([new Date(cur.t).toISOString(),+((cur.t-T0)/1000).toFixed(3),mode==="pico"?"Pico":"Manual",cur.hr,cur.spo2,cur.temp,cur.ax,cur.ay,cur.az,+a.toFixed(4),num(o.ecg)?o.ecg:"",num(o.ppg)?o.ppg:"",Math.abs(a-1)>+$("thr").value?"Yes":"No"]);
+}
+function ui(){$("rc").textContent=REC.length.toLocaleString()+" readings recorded";$("xl").disabled=!REC.length;$("cl").disabled=!REC.length}
+setInterval(ui,500);
+$("cl").onclick=function(){REC=[];T0=null;ui()};
+(function(){var n=0;function go(){if(window.claude&&window.claude.use){window.claude.use("downloads").then(function(d){dl=d;if(!d)$("xn").textContent="Excel export isn’t available in this view. Open the page in claude.ai."}).catch(function(){})}else if(n++<20)setTimeout(go,300)}go()})();
+function stats(i){var s=0,c=0,lo=Infinity,hi=-Infinity;REC.forEach(function(r){var v=r[i];if(typeof v==="number"&&isFinite(v)){s+=v;c++;if(v<lo)lo=v;if(v>hi)hi=v}});return c?[+(s/c).toFixed(2),lo,hi]:["","",""]}
+$("xl").onclick=async function(){
+ var note=$("xn");
+ if(!REC.length)return;
+ if(!window.XLSX){note.textContent="The Excel library didn’t load. Check your connection and reload the page.";return}
+ if(!dl&&location.protocol!=="file:"){note.textContent="Excel export isn’t available in this view. Open the page in claude.ai.";return}
+ var H=["Time (UTC)","Elapsed (s)","Source","Heart rate (bpm)","SpO2 (%)","Temperature (C)","a_x (g)","a_y (g)","a_z (g)","Acceleration magnitude (g)","ECG raw","PPG raw","Motion artifact flag"];
+ var ws=XLSX.utils.aoa_to_sheet([H].concat(REC));
+ ws["!cols"]=H.map(function(h){return{wch:Math.max(12,h.length+2)}});
+ var sum=[["Cardiva export"],["Exported (UTC)",new Date().toISOString()],["Readings",REC.length],["Duration (s)",REC[REC.length-1][1]],[],["Metric","Mean","Min","Max"],["Heart rate (bpm)"].concat(stats(3)),["SpO2 (%)"].concat(stats(4)),["Temperature (C)"].concat(stats(5)),["Acceleration (g)"].concat(stats(9)),[],["Note","Research prototype data. Not a medical record or a diagnosis."]];
+ var ss=XLSX.utils.aoa_to_sheet(sum);ss["!cols"]=[{wch:20},{wch:26},{wch:10},{wch:10}];
+ var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Readings");XLSX.utils.book_append_sheet(wb,ss,"Summary");
+ try{
+  var buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  var blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  var fn="cardiva-readings-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".xlsx",r;
+  if(dl)r=await dl.save({filename:fn,data:blob});
+  else{var u=URL.createObjectURL(blob),el=document.createElement("a");el.href=u;el.download=fn;document.body.appendChild(el);el.click();el.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);r={status:"saved"}}
+  note.textContent=r.status==="saved"?"Saved "+REC.length.toLocaleString()+" readings to Excel.":"Excel file sent.";
+ }catch(e){
+  note.textContent=e&&e.code==="declined"?"Export cancelled.":"Could not save the file ("+((e&&e.code)||"error")+").";
+ }
+};
+
+/* ===== AI prediction (PreClot model, ported from preclot_model.joblib) ===== */
+function mean(a){var s=0;a.forEach(function(v){s+=v});return s/a.length}
+function sd(a){var m=mean(a),s=0;a.forEach(function(v){s+=(v-m)*(v-m)});return Math.sqrt(s/a.length)}
+function mm(a){return[Math.min.apply(null,a),Math.max.apply(null,a)]}
+function features(){
+ var nw=Date.now(),W=H.filter(function(p){return p.t>=nw-3000});W.push({t:nw,hr:cur.hr,spo2:cur.spo2,temp:cur.temp,a:mag()});
+ var has=function(v){return v!==null},hr=W.map(function(p){return p.hr}).filter(has),sp=W.map(function(p){return p.spo2}).filter(has),tp=W.map(function(p){return p.temp}).filter(has),ac=W.map(function(p){return p.a});
+ var age=$("age").value===""?NaN:+$("age").value,sex=$("sex").value===""?NaN:+$("sex").value,nan=NaN,f={};
+ var hrM=mean(hr),spR=mm(sp),tpR=mm(tp);
+ f.age=age;f.sex=sex;
+ f.ecg_hr_bpm=hrM;f.ecg_rr_mean_ms=60000/hrM;
+ f.ppg_pulse_rate_bpm=hrM;
+ f.spo2_mean_pct=mean(sp);f.spo2_min_pct=spR[0];f.spo2_delta_pct=sp[sp.length-1]-sp[0];f.spo2_range=spR[1]-spR[0];
+ f.imu_acc_mag_mean_g=mean(ac);f.imu_acc_mag_std_g=sd(ac);
+ var as_=sd(ac);f.motion_artifact_flag=as_<0.09?0:as_<0.30?1:2;
+ f.body_temp_mean_c=mean(tp);f.body_temp_min_c=tpR[0];f.body_temp_max_c=tpR[1];f.temp_range=tpR[1]-tpR[0];
+ f.hr_per_age=age>0?hrM/age:nan;
+ var own={};for(var k in f)own[k]=true;
+ if(mode==="pico"&&!HV.temp){f.body_temp_mean_c=f.body_temp_min_c=f.body_temp_max_c=f.temp_range=nan}
+ for(var k2 in EX){f[k2]=EX[k2];own[k2]=true}  /* values sent by the Pico win over derived ones */
+ if(num(EX.ecg_hr_bpm)&&num(EX.ppg_pulse_rate_bpm)&&!num(EX.hr_ppg_gap))f.hr_ppg_gap=Math.abs(EX.ecg_hr_bpm-EX.ppg_pulse_rate_bpm);
+ if(num(EX.ecg_sdnn_ms)&&num(EX.ecg_rmssd_ms)&&EX.ecg_rmssd_ms>0&&!num(EX.sdnn_rmssd_ratio))f.sdnn_rmssd_ratio=EX.ecg_sdnn_ms/EX.ecg_rmssd_ms;
+ return f;
+}
+var lastAI=null,API=location.protocol==="file:"?"http://127.0.0.1:8000":"",SRV=false;
+function chk(){fetch(API+"/health").then(function(r){if(!r.ok)throw Error("health");return r.json()}).then(function(){SRV=true}).catch(function(){SRV=false})}
+chk();setInterval(chk,5000);
+function remote(f){var o={};FEATS.forEach(function(k){o[k]=num(f[k])?f[k]:null});
+ return fetch(API+"/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({features:o})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw Error(j.detail||"prediction failed");return j})})}
+var busy=false,lastPH=0;
+function aiLive(now){return gotData&&(mode!=="pico"||(now-cur.t<3000&&HV.hr&&HV.spo2))}
+function aiReset(msg){$("aiv").textContent=msg;$("aiv").className="pv na";$("aib").textContent="No prediction";$("aib").className="bd wait";["aip","aic2"].forEach(function(i){$(i).textContent="—"});$("aibar").style.width="0";$("aiw").hidden=true;$("aial").hidden=true}
+function aiStep(){
+ var now=Date.now();
+ if(!aiLive(now)){aiReset(mode==="pico"?"Waiting for live HR + SpO₂":"No readings");return}
+ if(!SRV){aiReset("Backend unavailable");return}
+ if(busy)return;
+ var f=features();
+ var required=["age","sex","ecg_hr_bpm","spo2_mean_pct","body_temp_mean_c"];
+ var missing=required.filter(function(k){return !num(f[k])});
+ if(missing.length){aiReset("Missing required inputs: "+missing.join(", "));return}
+ busy=true;
+ remote(f).then(function(j){
+  if(!aiLive(Date.now()))return;
+  var p=Number(j.probability),thr=Number(j.threshold),high=(j.label==="high");
+  if(!isFinite(p)||!isFinite(thr))throw Error("invalid model response");
+  lastAI={f:f,used:j.inputs_used,total:j.inputs_total};
+  $("aiv").textContent=high?"Model flags higher estimated risk":"Model flags lower estimated risk";
+  $("aiv").className="pv "+(high?"hi":"lo");
+  $("aib").textContent="Python model · "+(mode==="sim"?"simulated":mode==="manual"?"manual":"Pico");
+  $("aib").className="bd "+(mode==="pico"?"live":"");
+  $("aip").textContent=(p*100).toFixed(1)+"%";$("aibar").style.width=(p*100)+"%";$("aith").style.left=(thr*100)+"%";
+  $("aitl").textContent="Model threshold "+(thr*100).toFixed(1)+"% · experimental output";
+  $("aic2").textContent=(j.inputs_used==null?"—":j.inputs_used+" / "+j.inputs_total);
+  
+  if(Date.now()-lastPH>=1000){PH.push({t:Date.now(),p:p*100});lastPH=Date.now()}
+  var al=[],hrv=f.ecg_hr_bpm,spv=f.spo2_mean_pct,tpv=f.body_temp_mean_c;
+  if(hrv>100)al.push("Fast heart rate · "+Math.round(hrv)+" bpm");else if(hrv<50)al.push("Slow heart rate · "+Math.round(hrv)+" bpm");
+  if(spv<90)al.push("Very low SpO₂ · "+Math.round(spv)+"%");else if(spv<94)al.push("Low SpO₂ · "+Math.round(spv)+"%");
+  if(tpv>=37.5)al.push("High temperature · "+tpv.toFixed(1)+" °C");
+  var ae=$("aial");ae.hidden=!al.length;ae.innerHTML=al.map(function(t){return "<span>"+t+"</span>"}).join("");
+  }).catch(function(e){aiReset("Prediction error: "+e.message)}).then(function(){busy=false});
+}
+setInterval(aiStep,1000);
+function aiPlot(){plot("c7",{xs:PH.map(function(q){return(q.t-(Date.now()-60000))/60000}),ys:PH.map(function(q){return q.p}),col:C.blood,unit:"model output %",dec:0,xl:["−60 s","−30 s","now"],fix:[0,10],cap:100})}
+setInterval(aiPlot,500);
+var wfT=null,wfAfter=null,wfLast=0;
+function wfStop(){if(wfT){clearInterval(wfT);wfT=null;$("wfp").textContent="Wi-Fi: stopped."}}
+function wfPoll(){
+ fetch(API+"/latest?after="+(wfAfter===null?-1:wfAfter)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  if(wfAfter!==null&&j.seq<wfAfter)wfAfter=0;
+  if(wfAfter===null){wfAfter=j.seq}
+  else j.readings.forEach(function(o){wfAfter=Math.max(wfAfter,o.seq);wfLast=Date.now();ingest(o)});
+  $("wfp").textContent=Date.now()-wfLast<3000?"Wi-Fi: receiving readings from the Pico.":"Wi-Fi: connected to the server, waiting for the Pico to send…";
+ }).catch(function(){$("wfp").textContent="Wi-Fi: can’t reach server.py. Start it and open the dashboard from this computer."});
+}
+$("wf").onclick=function(){setMode("pico");wfStop();wfAfter=null;wfLast=0;wfPoll();wfT=setInterval(wfPoll,250);$("wfp").textContent="Wi-Fi: connecting to the server…"};
+$("wfs").onclick=wfStop;
+var port,reader;
+function line(s){s=s.trim();if(s.charAt(0)!=="{")return;try{ingest(JSON.parse(s))}catch(e){}}
+$("cn").onclick=async function(){
+ if(!navigator.serial){$("ps").textContent="Web Serial isn’t available here. Use Chrome or Edge on a computer, open this page in its own tab, or paste lines below.";return}
+ try{
+  port=await navigator.serial.requestPort();await port.open({baudRate:115200});
+  setMode("pico");$("ps").textContent="Connected. Waiting for data…";
+  var dec=new TextDecoderStream();port.readable.pipeTo(dec.writable);reader=dec.readable.getReader();
+  var buf="",ok=false;
+  for(;;){var r=await reader.read();if(r.done)break;buf+=r.value;var ls=buf.split("\n");buf=ls.pop();
+   if(ls.length&&!ok){ok=true;$("ps").textContent="Receiving data."}ls.forEach(line)}
+ }catch(e){$("ps").textContent="Could not connect: "+e.message}
+};
+$("dc").onclick=async function(){
+ try{if(reader)await reader.cancel();if(port)await port.close()}catch(e){}
+ $("ps").textContent="Disconnected.";
+};
+$("rp").onclick=function(){
+ setMode("pico");
+ var ls=$("pa").value.split("\n").slice(0,500);
+ ls.forEach(function(l,i){setTimeout(function(){line(l)},i*150)});
+};
+})();
+</script>
+<script>(function(){var h=location.hostname;if(location.protocol==="file:"||h==="localhost"||h==="127.0.0.1")document.getElementById("back").href="cardiva.html"})();</script>
+<script>
+(function(){
+ if(!navigator.geolocation||location.protocol==="file:")return;
+ var last=null;
+ function send(){if(last)fetch("/location",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(last)}).catch(function(){})}
+ navigator.geolocation.watchPosition(function(p){last={lat:p.coords.latitude,lon:p.coords.longitude};send()},function(e){console.log("location: "+e.message)},{enableHighAccuracy:true});
+ setInterval(send,30000);
+})();
+
+/* ---- Telegram alert log ---- */
+var $=function(i){return document.getElementById(i)},API=location.protocol==="file:"?"http://127.0.0.1:8000":"";
+var alSeq=0,alFirst=true,alList=[],alNow=0,alAt=0,alErr="";
+function alRender(){
+ var ul=$("all"),b=$("alb");ul.textContent="";
+ if(!alList.length){b.textContent=alErr?"Alert log unavailable":"No alerts sent";b.className="bd wait";var e=document.createElement("li");e.className="mute";e.textContent=alErr?"Could not load alerts ("+alErr+"). Update server.py and telegram_alert.py to the latest version, then restart the server.":"When an alert is sent to Telegram it will appear here.";ul.appendChild(e);return}
+ var nowS=alNow+(Date.now()-alAt)/1000,last=alList[alList.length-1];
+ b.textContent=last.sent?"Telegram alert sent":"Telegram send failed";b.className="bd "+(nowS-last.t<60?"live":"wait");
+ alList.slice().reverse().forEach(function(a){
+  var li=document.createElement("li"),v=a.vitals||{},p=[];
+  li.className=a.sent?(nowS-a.t<60?"new":""):"bad";
+  var s=document.createElement("b");s.textContent=a.sent?"Sent to Telegram":"Send failed";
+  li.appendChild(s);
+  p.push(new Date(a.t*1000).toLocaleTimeString());
+  p.push((a.reasons||[]).join(", "));
+  var vt=[];if(v.hr!=null)vt.push("HR "+Math.round(v.hr));if(v.spo2!=null)vt.push("SpO₂ "+Math.round(v.spo2)+"%");if(v.temp!=null)vt.push(v.temp.toFixed(1)+" °C");
+  if(vt.length)p.push(vt.join(" · "));
+  li.appendChild(document.createTextNode(" · "+p.join(" · ")));
+  if(a.sent){var w=document.createElement("span");w.dir="auto";w.textContent=" · Location: "+(a.where||"not available");li.appendChild(w)}
+  else if(a.error)li.appendChild(document.createTextNode(" · "+a.error));
+  ul.appendChild(li)});
+}
+function alPoll(){
+ fetch(API+"/alerts?after="+alSeq).then(function(r){if(r.status===401){location.href="login.html";return null}if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
+  if(!j)return;alErr="";alNow=j.now;alAt=Date.now();
+  if(j.seq<alSeq){alSeq=0;alList=[]}
+  else if(j.alerts.length){
+   j.alerts.forEach(function(a){alList.push(a)});alSeq=j.seq;if(alList.length>20)alList=alList.slice(-20);
+   if(!alFirst){var c=$("alc");c.classList.remove("fl");void c.offsetWidth;c.classList.add("fl")}}
+  alFirst=false;alRender()}).catch(function(e){alErr=(e&&e.message)||"error";alRender()});
+}
+alRender();alPoll();setInterval(alPoll,2000);setInterval(alRender,5000);
+</script>
+</body>
+</html>

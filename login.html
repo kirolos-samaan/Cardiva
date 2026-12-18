@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cardiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="cardiva-ui.js" data-auth="guest"></script>
+<style>
+:root{--bg:#fff;--tint:#faf3f4;--ink:#2a1216;--mute:#6b5258;--line:#ead9dc;--red:#8b1423;--band:#6e0f1c;--surf:#fff;--ok:#1d6b3a;--okbg:#e6f4ea;--bad:#8b1423;--badbg:#fbe9eb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#160a0d;--tint:#1d0e12;--ink:#f6eaec;--mute:#c4a3aa;--line:#3a1d24;--red:#ff8a98;--surf:#221015;--ok:#8fe0ac;--okbg:#14301f;--bad:#ffb3bd;--badbg:#3a1820}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#160a0d;--tint:#1d0e12;--ink:#f6eaec;--mute:#c4a3aa;--line:#3a1d24;--red:#ff8a98;--surf:#221015;--ok:#8fe0ac;--okbg:#14301f;--bad:#ffb3bd;--badbg:#3a1820}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--tint);color:var(--ink);font:400 16px/1.5 "Public Sans",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px 80px}
+[hidden]{display:none!important}
+.card{width:100%;max-width:440px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:28px 26px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand svg{width:34px;height:34px;color:var(--red)}
+.brand b{font:700 24px "Newsreader",Georgia,serif;color:var(--red)}
+h1{font:700 26px/1.2 "Newsreader",Georgia,serif;margin:6px 0 4px}
+.mute{color:var(--mute);margin:0 0 16px;font-size:15px}
+.seg{display:flex;gap:4px;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mute);font-weight:600;font-size:14px;font-family:inherit;padding:9px 6px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--red);color:var(--bg)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid var(--red);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.msg{min-height:22px;margin:14px 0 0;padding:0;font-size:14px;border-radius:10px}
+.msg.err{padding:10px 12px;background:var(--badbg);color:var(--bad)}
+.msg.ok{padding:10px 12px;background:var(--okbg);color:var(--ok)}
+.go{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--red);color:var(--bg);font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 27S4 20 4 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 12 3.5C28 20 16 27 16 27z"/><path d="M7 16h5l2-4 3 8 2-4h5"/></svg>
+    <b data-noi18n>Cardiva</b>
+  </div>
+  <h1>Welcome to Cardiva</h1>
+  <p class="mute" id="sub">Sign in to continue.</p>
+
+  <div class="seg" id="roles">
+    <button type="button" data-r="patient" class="on">Patient</button>
+    <button type="button" data-r="doctor">Doctor</button>
+    <button type="button" data-r="admin">Admin</button>
+  </div>
+  <div class="seg" id="modes">
+    <button type="button" data-m="in" class="on">Sign in</button>
+    <button type="button" data-m="up">Sign up</button>
+  </div>
+
+  <form id="f" novalidate>
+    <div id="gName" hidden><label for="name">Full name</label><input id="name" autocomplete="name"></div>
+    <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" dir="ltr"></div>
+    <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 8 characters" dir="ltr"></div>
+    <div class="two" id="gPat" hidden>
+      <div><label for="age">Age (years)</label><input id="age" type="number" min="1" max="110"></div>
+      <div><label for="sex">Sex</label><select id="sex"><option value="" selected disabled>Select</option><option value="0">Female</option><option value="1">Male</option></select></div>
+    </div>
+    <div id="gAdm" hidden><label for="code">Admin code</label><input id="code" autocomplete="off" dir="ltr"><p class="note">Admin sign-up needs the admin code from the project owner.</p></div>
+    <p class="note" id="gDoc" hidden>Doctor accounts must be approved by an admin before you can sign in.</p>
+    <p class="msg" id="msg" role="alert" aria-live="polite"></p>
+    <button class="go" id="go" type="submit">Sign in</button>
+  </form>
+</main>
+
+<script>
+(function(){
+  var role="patient", mode="in", $=function(i){return document.getElementById(i)};
+  var T=function(s){return s}; /* texts are translated by cardiva-ui.js */
+  function msg(text,kind){var m=$("msg");m.textContent=text||"";m.className="msg"+(text?" "+kind:"")}
+  function render(){
+    var up=mode==="up";
+    [].forEach.call(document.querySelectorAll("#roles button"),function(b){b.classList.toggle("on",b.dataset.r===role)});
+    [].forEach.call(document.querySelectorAll("#modes button"),function(b){b.classList.toggle("on",b.dataset.m===mode)});
+    $("gName").hidden=!up; $("gPat").hidden=!(up&&role==="patient");
+    $("gAdm").hidden=!(up&&role==="admin"); $("gDoc").hidden=!(up&&role==="doctor");
+    $("pw").autocomplete=up?"new-password":"current-password";
+    $("sub").textContent=up?"Create your account.":"Sign in to continue.";
+    $("go").textContent=up?"Create account":"Sign in";
+    msg("");
+  }
+  $("roles").onclick=function(e){var b=e.target.closest("button");if(b){role=b.dataset.r;render()}};
+  $("modes").onclick=function(e){var b=e.target.closest("button");if(b){mode=b.dataset.m;render()}};
+
+  function nextPage(home){
+    var n=new URLSearchParams(location.search).get("next");
+    return n&&/^[A-Za-z0-9._-]+\.html$/.test(n)&&n!=="login.html"?n:home;
+  }
+  $("f").onsubmit=function(e){
+    e.preventDefault();
+    var email=$("email").value.trim(), pw=$("pw").value, up=mode==="up", body={email:email,password:pw,role:role};
+    if(!email||!pw||(up&&!$("name").value.trim())){return msg(T("Please fill in all fields."),"err")}
+    if(up){
+      body.name=$("name").value.trim();
+      if(role==="patient"){body.age=parseFloat($("age").value);body.sex=$("sex").value===""?null:parseInt($("sex").value,10)}
+      if(role==="admin")body.admin_code=$("code").value.trim();
+    }
+    $("go").disabled=true; msg(T("Please wait…"),"ok");
+    fetch(up?"/auth/signup":"/auth/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,j:j}})})
+    .then(function(x){
+      $("go").disabled=false;
+      if(!x.ok){var d=typeof x.j.detail==="string"?x.j.detail:"Please fill in all fields.";return msg(T(d),"err")}
+      if(x.j.status==="pending"){mode="in";render();return msg(T(x.j.message),"ok")}
+      location.href=nextPage(x.j.home);
+    })
+    .catch(function(){$("go").disabled=false;msg(T("Could not reach the server."),"err")});
+  };
+  render();
+})();
+</script>
+</body>
+</html>

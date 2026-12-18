@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cardiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="cardiva-ui.js" data-auth="required"></script>
+<style>
+:root{--bg:#fff;--tint:#faf3f4;--ink:#2a1216;--mute:#6b5258;--line:#ead9dc;--red:#8b1423;--surf:#fff;--ok:#1d6b3a;--okbg:#e6f4ea;--warn:#8a5a00;--warnbg:#fdf1d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#160a0d;--tint:#1d0e12;--ink:#f6eaec;--mute:#c4a3aa;--line:#3a1d24;--red:#ff8a98;--surf:#221015;--ok:#8fe0ac;--okbg:#14301f;--warn:#ffd27a;--warnbg:#3a2d10}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#160a0d;--tint:#1d0e12;--ink:#f6eaec;--mute:#c4a3aa;--line:#3a1d24;--red:#ff8a98;--surf:#221015;--ok:#8fe0ac;--okbg:#14301f;--warn:#ffd27a;--warnbg:#3a2d10}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--tint);color:var(--ink);font:400 16px/1.5 "Public Sans",system-ui,sans-serif;padding-bottom:80px}
+.w{max-width:980px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--red)}
+.brand svg{width:30px;height:30px}
+.brand b{font:700 22px "Newsreader",Georgia,serif}
+.top nav{display:flex;gap:14px;flex-wrap:wrap}
+.top nav a{color:var(--red);font-weight:600;text-decoration:none}
+h1{font:700 30px/1.2 "Newsreader",Georgia,serif;margin:10px 0 4px}
+.mute{color:var(--mute);margin:0 0 18px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:6px 8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.pill.active{background:var(--okbg);color:var(--ok)}.pill.pending{background:var(--warnbg);color:var(--warn)}
+td button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin-inline-end:6px}
+td button.ok{background:var(--red);color:var(--bg);border-color:var(--red)}
+.empty{padding:22px;text-align:center}
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="top">
+    <a class="brand" href="cardiva.html">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 27S4 20 4 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 12 3.5C28 20 16 27 16 27z"/><path d="M7 16h5l2-4 3 8 2-4h5"/></svg>
+      <b data-noi18n>Cardiva</b>
+    </a>
+    <nav><a href="cardiva.html">Back to website</a><a href="cardiva-dashboard.html">Open live dashboard</a></nav>
+  </header>
+  <h1 id="title">&nbsp;</h1>
+  <p class="mute" id="sub"></p>
+  <div class="card">
+    <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+    <p class="empty mute" id="empty" hidden></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, me=null;
+  var ROLE={patient:"Patient",doctor:"Doctor",admin:"Admin"}, STATUS={active:"Active",pending:"Pending"};
+  function el(tag,text,cls){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+  function date(t){return new Date(t*1000).toLocaleDateString()}
+  function sex(v){return v===0?"Female":v===1?"Male":"—"}
+  function head(cols){var tr=el("tr");cols.forEach(function(c){tr.appendChild(el("th",c))});$("th").textContent="";$("th").appendChild(tr)}
+  function api(method,url){return fetch(url,{method:method,credentials:"same-origin"}).then(function(r){if(!r.ok)throw r;return r.json()})}
+
+  function fail(){$("tb").textContent="";$("empty").textContent="Could not load the list.";$("empty").hidden=false}
+
+  function loadAdmin(){
+    api("GET","/admin/users").then(function(rows){
+      head(["Name","Email","Role","Status","Joined","Actions"]);
+      var tb=$("tb");tb.textContent="";$("empty").hidden=!!rows.length;$("empty").textContent="No users yet.";
+      rows.forEach(function(u){
+        var tr=el("tr");
+        tr.appendChild(el("td",u.name));
+        var em=el("td",u.email);em.dir="ltr";tr.appendChild(em);
+        tr.appendChild(el("td",ROLE[u.role]||u.role));
+        var st=el("td");st.appendChild(el("span",STATUS[u.status]||u.status,"pill "+u.status));tr.appendChild(st);
+        tr.appendChild(el("td",date(u.created)));
+        var ac=el("td");
+        if(u.status==="pending"){var a=el("button","Approve","ok");a.onclick=function(){api("POST","/admin/users/"+u.id+"/approve").then(loadAdmin).catch(fail)};ac.appendChild(a)}
+        if(u.id!==me.id){var d=el("button","Delete");d.onclick=function(){if(confirm(CV.t("Delete this account?")))api("DELETE","/admin/users/"+u.id).then(loadAdmin).catch(fail)};ac.appendChild(d)}
+        tr.appendChild(ac);tb.appendChild(tr);
+      });
+    }).catch(fail);
+  }
+  function loadPatients(){
+    api("GET","/patients").then(function(rows){
+      head(["Name","Age","Sex","Joined"]);
+      var tb=$("tb");tb.textContent="";$("empty").hidden=!!rows.length;$("empty").textContent="No patients yet.";
+      rows.forEach(function(u){
+        var tr=el("tr");
+        tr.appendChild(el("td",u.name));tr.appendChild(el("td",u.age==null?"—":String(Math.round(u.age))));
+        tr.appendChild(el("td",sex(u.sex)));tr.appendChild(el("td",date(u.created)));tb.appendChild(tr);
+      });
+    }).catch(fail);
+  }
+
+  CV.onMe(function(m){
+    me=m; if(!me)return;
+    if(me.role==="patient"){location.replace("cardiva-dashboard.html");return}
+    if(me.role==="admin"){$("title").textContent="Users";$("sub").textContent="Manage accounts and approve doctors.";loadAdmin()}
+    else{$("title").textContent="Patients";$("sub").textContent="Registered patients. The live data on the dashboard comes from the connected Pico.";loadPatients()}
+  });
+})();
+</script>
+</body>
+</html>
